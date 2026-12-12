@@ -8,8 +8,8 @@
  * 2) RELAY_URL        : Render 에 올린 ai-office-relay 주소(끝에 / 없이).
  */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
-  RELAY_URL: "https://YOUR-RELAY.onrender.com",
+  GOOGLE_CLIENT_ID: "265898092049-j3ahq7aos55vnuqj1og2qo5ene7msasc.apps.googleusercontent.com",
+  RELAY_URL: "https://ai-office-relay-8pm4.onrender.com",
 
   // 아래는 그대로 두어도 됩니다.
   OFFICE_POLL_MS: 25000,   // 비서실 지시 폴링 주기
