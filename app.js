@@ -235,12 +235,13 @@
     noteEl.className = 'note' + (ok ? ' ok' : '');
     var setup = $('setup-notice');
     setup.hidden = configReady() || state.preview;
-    if (configReady() && window.google && google.accounts && google.accounts.id && !state.preview) {
-      try {
-        google.accounts.id.renderButton($('gsi-button'), buttonOptions());
-      } catch (err) {
-        /* 렌더 실패는 무시하고 다음 시도에 맡긴다 */
-      }
+    if (state.preview) return;
+    if (!configReady()) return;
+    // 세션이 만료돼 돌아온 경우에도 버튼이 뜨도록 매번 초기화한다.
+    if (window.google && google.accounts && google.accounts.id) {
+      setupGoogle();
+    } else {
+      waitForGoogle();
     }
   }
 
@@ -291,19 +292,34 @@
     }, 250);
   }
 
+  function mountGoogleButton() {
+    var host = $('gsi-button');
+    if (!host) return;
+    host.innerHTML = '';
+    try {
+      google.accounts.id.renderButton(host, buttonOptions());
+    } catch (err) {
+      /* 렌더 실패는 무시하고 다음 시도에 맡긴다 */
+    }
+  }
+
   function setupGoogle() {
     if (!configReady()) {
       $('setup-notice').hidden = false;
       return;
     }
-    google.accounts.id.initialize({
-      client_id: CFG.GOOGLE_CLIENT_ID,
-      callback: onGoogleCredential,
-      ux_mode: 'popup',
-      auto_select: false,
-      cancel_on_tap_outside: true
-    });
-    google.accounts.id.renderButton($('gsi-button'), buttonOptions());
+    try {
+      google.accounts.id.initialize({
+        client_id: CFG.GOOGLE_CLIENT_ID,
+        callback: onGoogleCredential,
+        ux_mode: 'popup',
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+    } catch (err) {
+      /* 이미 초기화된 경우는 그대로 진행 */
+    }
+    mountGoogleButton();
   }
 
   function onGoogleCredential(response) {
@@ -389,7 +405,7 @@
     return api('/api/muse-chat/signal')
       .then(function (signal) {
         var jobs = [api('/api/muse-chat/replies?limit=60')];
-        if (signal && (signal.pending_count > 0 || signal.counts.total > 0)) {
+        if (signal && signal.counts && signal.counts.total > 0) {
           jobs.push(api('/api/muse-chat/pending?limit=60'));
         }
         return Promise.all(jobs);
@@ -972,8 +988,7 @@
     if (state.session) {
       showApp();
     } else {
-      showLogin('');
-      if (configReady()) waitForGoogle();
+      showLogin('');  // showLogin 이 구글 버튼 초기화까지 맡는다
     }
   }
 
